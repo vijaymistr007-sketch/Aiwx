@@ -154,7 +154,7 @@ data class AgentDefinition(
          * MCP 动态工具（`mcp__*`）性质未知，不归组——定义绑定 MCP 时以描述文本为准。
          */
         private val READ_TOOLS = setOf("readFile", "list", "search", "viewImage")
-        private val WRITE_TOOLS = setOf("writeFile", "editFile", "generateImage", "browser")
+        private val WRITE_TOOLS = setOf("writeFile", "editFile", "generateImage", "generateVideo", "browser")
         private val EXEC_TOOLS = setOf("Bash", "terminal", "Shizuku")
     }
 }

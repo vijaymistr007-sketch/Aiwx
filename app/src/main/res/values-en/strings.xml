@@ -124,6 +124,7 @@
     <string name="settings_compaction_model">Compaction Model</string>
     <string name="settings_title_model">Title Model</string>
     <string name="settings_image_gen_model">Image Generation Model</string>
+    <string name="settings_video_gen_model">Video Model</string>
     <string name="settings_mcp">MCP Servers</string>
     <string name="settings_skills">Skills</string>
     <string name="settings_container">Container &amp; Images</string>
@@ -248,7 +249,8 @@
     <string name="settings_refresh_logs">Refresh logs</string>    <string name="settings_vision_follow_chat">Follow current chat model</string>
     <string name="settings_compaction_follow_chat">Follow current chat model</string>
     <string name="settings_title_follow_chat">Follow current chat model</string>
-    <string name="settings_image_gen_unconfigured">Not configured</string>    <string name="settings_theme_title">Appearance</string>    <string name="theme_auto">Auto</string>
+    <string name="settings_image_gen_unconfigured">Not configured</string>
+    <string name="settings_video_gen_unconfigured">Not configured</string>    <string name="settings_theme_title">Appearance</string>    <string name="theme_auto">Auto</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_mode_section">Appearance mode</string>
@@ -824,6 +826,7 @@
     <string name="chat_status_searching_web">Searching the web</string>
     <string name="chat_status_browsing_web">Controlling browser</string>
     <string name="chat_status_asking_user">Asking user</string>
+    <string name="chat_status_generating_video">Generating video…</string>
     <string name="chat_status_generating_image">Generating image</string>
     <string name="chat_status_updating_todo">Updating to-dos</string>
     <string name="chat_status_starting_subagent">Starting sub-agent</string>
@@ -1773,6 +1776,7 @@
     <string name="title_no_models">No models available. Please add and configure a model in "AI Vendors" before selecting a dedicated title model.</string>
 
     <!-- Image Generation Model -->
+    <string name="video_gen_no_models">No models available. Please add and configure a model in "AI Vendors" (must support video output, e.g. sora / veo) before selecting a video model.</string>
     <string name="image_gen_no_models">No models available. Please add and configure a model in "AI Vendors" (must support image output, e.g. gpt-image-1 / dall-e-3) before selecting an image generation model.</string>
 
     <!-- Web Search Result -->

@@ -35,6 +35,7 @@ import com.aiwx.feature.settings.data.repository.ExecutionModeHolder
 import com.aiwx.feature.agent.domain.tool.file.ReadFileTool
 import com.aiwx.feature.agent.domain.tool.file.SendFileTool
 import com.aiwx.feature.agent.domain.tool.file.GenerateImageTool
+import com.aiwx.feature.agent.domain.tool.file.GenerateVideoTool
 import com.aiwx.feature.agent.domain.tool.file.ViewImageTool
 import com.aiwx.feature.agent.domain.tool.file.WriteFileTool
 import com.aiwx.feature.agent.domain.tool.editor.EditFileTool
@@ -383,6 +384,7 @@ object AgentModule {
         writeFileTool: WriteFileTool,
         editFileTool: EditFileTool,
         generateImageTool: GenerateImageTool,
+        generateVideoTool: GenerateVideoTool,
         executeCommandTool: ExecuteCommandTool,
         shizukuTool: ShizukuTool,
         terminalSessionTool: TerminalSessionTool,
@@ -409,6 +411,7 @@ object AgentModule {
             register("writeFile", writeFileTool)
             register("editFile", editFileTool)
             register("generateImage", generateImageTool)
+            register("generateVideo", generateVideoTool)
             register("Bash", executeCommandTool)
             register("Shizuku", shizukuTool)
             register("terminal", terminalSessionTool)

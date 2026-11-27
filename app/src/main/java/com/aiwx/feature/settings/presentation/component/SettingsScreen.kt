@@ -269,6 +269,8 @@ fun SettingsScreen(
     val subagentTierSelections by viewModel.subagentTierSelections.collectAsStateWithLifecycle()
     val imageGenProviderId by viewModel.imageGenProviderId.collectAsStateWithLifecycle()
     val imageGenModel by viewModel.imageGenModel.collectAsStateWithLifecycle()
+    val videoGenProviderId by viewModel.videoGenProviderId.collectAsStateWithLifecycle()
+    val videoGenModel by viewModel.videoGenModel.collectAsStateWithLifecycle()
     val modelMetadata by viewModel.modelMetadata.collectAsStateWithLifecycle()
     val containerProfiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
@@ -1016,6 +1018,8 @@ fun SettingsScreen(
                     titleModel = titleModel,
                     imageGenProviderId = imageGenProviderId,
                     imageGenModel = imageGenModel,
+                    videoGenProviderId = videoGenProviderId,
+                    videoGenModel = videoGenModel,
                     subagentTierSelections = subagentTierSelections,
                     modelMetadata = modelMetadata,
                     onLoadMetadata = { viewModel.loadAllModelMetadata() },
@@ -1027,6 +1031,8 @@ fun SettingsScreen(
                     onClearTitleModel = { viewModel.clearTitleModel() },
                     onSelectImageGenModel = { pid, m -> viewModel.setImageGenModel(pid, m) },
                     onClearImageGenModel = { viewModel.clearImageGenModel() },
+                    onSelectVideoGenModel = { pid, m -> viewModel.setVideoGenModel(pid, m) },
+                    onClearVideoGenModel = { viewModel.clearVideoGenModel() },
                     onSelectSubagentTierModel = { tier, pid, m -> viewModel.setSubagentTierModel(tier, pid, m) },
                     onClearSubagentTierModel = { tier -> viewModel.clearSubagentTier(tier) }
                 )

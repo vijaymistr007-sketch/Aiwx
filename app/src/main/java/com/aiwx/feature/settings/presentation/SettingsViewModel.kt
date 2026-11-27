@@ -93,6 +93,7 @@ import com.aiwx.feature.settings.data.repository.ThemeSettingsRepository
 import com.aiwx.feature.settings.data.repository.ToolSafetySettingsRepository
 import com.aiwx.feature.settings.data.repository.BackgroundSettingsRepository
 import com.aiwx.feature.settings.data.repository.ImageGenModelSettingsRepository
+import com.aiwx.feature.settings.data.repository.VideoGenModelSettingsRepository
 import com.aiwx.feature.settings.data.repository.VisionModelSettingsRepository
 import com.aiwx.feature.workspace.domain.model.RemoteConnection
 import com.aiwx.feature.workspace.domain.repository.RemoteRepository
@@ -414,6 +415,7 @@ class SettingsViewModel @Inject constructor(
     private val skillConfigRepository: SkillConfigRepository,
     private val visionModelSettingsRepository: VisionModelSettingsRepository,
     private val imageGenModelSettingsRepository: ImageGenModelSettingsRepository,
+    private val videoGenModelSettingsRepository: VideoGenModelSettingsRepository,
     private val compactionModelSettingsRepository: CompactionModelSettingsRepository,
     private val titleModelSettingsRepository: TitleModelSettingsRepository,
     private val subagentTierSettingsRepository: SubagentTierSettingsRepository,
@@ -561,6 +563,12 @@ class SettingsViewModel @Inject constructor(
 
     private val _imageGenModel = MutableStateFlow("")
     val imageGenModel: StateFlow<String> = _imageGenModel.asStateFlow()
+
+    private val _videoGenProviderId = MutableStateFlow("")
+    val videoGenProviderId: StateFlow<String> = _videoGenProviderId.asStateFlow()
+
+    private val _videoGenModel = MutableStateFlow("")
+    val videoGenModel: StateFlow<String> = _videoGenModel.asStateFlow()
 
     private val _logLevel = MutableStateFlow(LogLevel.VERBOSE)
     val logLevel: StateFlow<LogLevel> = _logLevel.asStateFlow()
@@ -969,6 +977,18 @@ class SettingsViewModel @Inject constructor(
             launch {
                 imageGenModelSettingsRepository.modelFlow.collectLatest {
                     _imageGenModel.value = it
+                }
+            }
+
+            launch {
+                videoGenModelSettingsRepository.providerIdFlow.collectLatest {
+                    _videoGenProviderId.value = it
+                }
+            }
+
+            launch {
+                videoGenModelSettingsRepository.modelFlow.collectLatest {
+                    _videoGenModel.value = it
                 }
             }
 
@@ -2702,6 +2722,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** 设置视频专用模型；providerId 留空等同 [clearVideoGenModel]（未配置）。 */
+    fun setVideoGenModel(providerId: String, model: String) {
+        viewModelScope.launch {
+            videoGenModelSettingsRepository.setVideoGenModel(providerId, model)
+        }
+    }
+
+    /** 清空视频专用模型——回到未配置状态（视频工具将提示先配置）。 */
+    fun clearVideoGenModel() {
+        viewModelScope.launch {
+            videoGenModelSettingsRepository.clear()
+        }
+    }
+
     fun setTokenStatsPeriod(period: TokenStatsPeriod) {
         _tokenStatsPeriod.value = period
         // 切周期后明细与统计切片回到第一页
@@ -2843,6 +2877,11 @@ class SettingsViewModel @Inject constructor(
             imageGenModelSettingsRepository.getImageGenModel() in removed
         ) {
             imageGenModelSettingsRepository.clear()
+        }
+        if (videoGenModelSettingsRepository.getVideoGenProviderId() == provider.id &&
+            videoGenModelSettingsRepository.getVideoGenModel() in removed
+        ) {
+            videoGenModelSettingsRepository.clear()
         }
         if (compactionModelSettingsRepository.getCompactionProviderId() == provider.id &&
             compactionModelSettingsRepository.getCompactionModel() in removed

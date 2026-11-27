@@ -70,6 +70,7 @@ import compose.icons.feathericons.Image
 import compose.icons.feathericons.Minimize2
 import compose.icons.feathericons.Sliders
 import compose.icons.feathericons.Type
+import compose.icons.feathericons.Video
 import compose.icons.feathericons.Zap
 
 /**
@@ -86,6 +87,8 @@ internal fun DefaultModelsSection(
     titleModel: String,
     imageGenProviderId: String,
     imageGenModel: String,
+    videoGenProviderId: String,
+    videoGenModel: String,
     subagentTierSelections: Map<SubagentModelTier, SubagentTierSelection>,
     modelMetadata: Map<String, ModelMetadata>,
     onLoadMetadata: () -> Unit,
@@ -97,6 +100,8 @@ internal fun DefaultModelsSection(
     onClearTitleModel: () -> Unit,
     onSelectImageGenModel: (providerId: String, model: String) -> Unit,
     onClearImageGenModel: () -> Unit,
+    onSelectVideoGenModel: (providerId: String, model: String) -> Unit,
+    onClearVideoGenModel: () -> Unit,
     onSelectSubagentTierModel: (SubagentModelTier, providerId: String, model: String) -> Unit,
     onClearSubagentTierModel: (SubagentModelTier) -> Unit
 ) {
@@ -104,6 +109,7 @@ internal fun DefaultModelsSection(
     var showCompactionSheet by remember { mutableStateOf(false) }
     var showTitleSheet by remember { mutableStateOf(false) }
     var showImageGenSheet by remember { mutableStateOf(false) }
+    var showVideoGenSheet by remember { mutableStateOf(false) }
     // 三档共用一个弹层：记下当前在编辑哪一档即可，不必三个 boolean。
     var tierSheet by remember { mutableStateOf<SubagentModelTier?>(null) }
 
@@ -131,6 +137,12 @@ internal fun DefaultModelsSection(
         stringResource(R.string.settings_image_gen_unconfigured)
     } else {
         imageGenModel
+    }
+
+    val videoGenValue = if (videoGenProviderId.isBlank() || videoGenModel.isBlank()) {
+        stringResource(R.string.settings_video_gen_unconfigured)
+    } else {
+        videoGenModel
     }
 
     Column(
@@ -200,6 +212,23 @@ internal fun DefaultModelsSection(
                 trailing = {
                     Text(
                         text = imageGenValue,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(2f)
+                    )
+                }
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = FeatherIcons.Video,
+                title = stringResource(R.string.settings_video_gen_model),
+                onClick = { showVideoGenSheet = true },
+                trailing = {
+                    Text(
+                        text = videoGenValue,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -318,6 +347,26 @@ internal fun DefaultModelsSection(
                 showImageGenSheet = false
             },
             onDismiss = { showImageGenSheet = false }
+        )
+    }
+
+    if (showVideoGenSheet) {
+        ModelSelectionSheet(
+            title = stringResource(R.string.settings_video_gen_model),
+            noModelsText = stringResource(R.string.video_gen_no_models),
+            providers = providers,
+            currentProviderId = videoGenProviderId,
+            currentModel = videoGenModel,
+            modelMetadata = modelMetadata,
+            onSelect = { pid, model ->
+                onSelectVideoGenModel(pid, model)
+                showVideoGenSheet = false
+            },
+            onClear = {
+                onClearVideoGenModel()
+                showVideoGenSheet = false
+            },
+            onDismiss = { showVideoGenSheet = false }
         )
     }
 

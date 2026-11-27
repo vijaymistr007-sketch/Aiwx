@@ -671,6 +671,7 @@ internal fun toolRunningLabelRes(toolName: String?): Int = when (toolName?.lower
     "bash", "terminal" -> R.string.chat_status_running_command
     "askuserquestion" -> R.string.chat_status_asking_user
     "generateimage" -> R.string.chat_status_generating_image
+    "generatevideo" -> R.string.chat_status_generating_video
     "todo" -> R.string.chat_status_updating_todo
     "task" -> R.string.chat_status_starting_subagent
     "memory" -> R.string.chat_status_reading_memory
