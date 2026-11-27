@@ -827,7 +827,7 @@
     <string name="chat_status_browsing_web">Controlling browser</string>
     <string name="chat_status_asking_user">Asking user</string>
     <string name="chat_mode_workspace">Workspace</string>
-    <string name="chat_mode_full">Full</string>
+    <string name="chat_mode_full">Full access</string>
     <string name="chat_mode_readonly">Read-only</string>
     <string name="chat_status_generating_video">Generating video…</string>
     <string name="chat_status_generating_image">Generating image</string>
