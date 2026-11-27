@@ -1,0 +1,54 @@
+package com.aiwx.feature.terminal.domain
+
+import kotlinx.coroutines.flow.SharedFlow
+
+/**
+ * 终端会话后端抽象：把"终端会话在哪运行"从硬编码的本地 Termux PTY 解耦。
+ *
+ * [TerminalSessionTool]（AI 的 terminal 工具）依赖本接口而非具体实现，
+ * 由 DI 委托层按当前执行模式转发到对应实现：
+ * - [TerminalSessionManager]：本地 Termux PTY（fork proot 进程）；
+ * - `RemoteTerminalSessionManager`：远程 SSH shell channel。
+ */
+interface TerminalSessionProvider {
+
+    /** 后台命令结束时 emit 的事件，供 ViewModel 订阅后通知 AI。 */
+    val tabFinishedEvents: SharedFlow<TabFinishedEvent>
+
+    /** 把一条命令挂后台跑（如 `npm run dev`），返回唯一 tabId。 */
+    suspend fun startBackgroundCommand(
+        command: String,
+        title: String? = null,
+        notify: Boolean = false,
+        sourceSessionId: String? = null
+    ): String
+
+    /** 插件发起的后台命令：不进通知中心，避免插件刷任务栏。 */
+    suspend fun startPluginCommand(command: String, title: String?, pluginId: String): String =
+        startBackgroundCommand(command, title, notify = false)
+
+    /** 标签运行状态；无此标签时返回 null。 */
+    /** 标签运行状态；无此标签时返回 null。 */
+    fun tabStatus(id: String): TerminalTabStatus? = null
+
+    /** 订阅标签输出；后端不支持时返回 null。 */
+    fun tabOutput(id: String): kotlinx.coroutines.flow.Flow<ByteArray>? = null
+
+    /** 按 id 向标签发送输入并回车执行。返回是否命中标签且仍活跃。 */
+    fun sendInput(id: String, input: String, appendNewline: Boolean = true): Boolean
+
+    /** 按 id 向标签写入原始文本，不自动追加回车。 */
+    fun writeToTab(id: String, text: String): Boolean
+
+    /** 按 id 向标签写入原始字节（控制字符，如 Ctrl-C=0x03）。 */
+    fun writeBytesToTab(id: String, vararg bytes: Int): Boolean
+
+    /** 按 id 读取终端内容（emulator 屏幕缓冲）。返回 null 表示无此标签。 */
+    fun getTabOutput(id: String): String?
+
+    /** 列出全部标签的摘要。 */
+    fun listTabs(): List<TabInfo>
+
+    /** 关闭并销毁标签。返回是否成功。 */
+    fun closeTab(id: String): Boolean
+}
