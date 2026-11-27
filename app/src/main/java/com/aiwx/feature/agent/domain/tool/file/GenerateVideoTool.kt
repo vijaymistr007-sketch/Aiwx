@@ -176,11 +176,11 @@ class GenerateVideoTool @Inject constructor(
             addProperty("model", provider.effectiveModel)
             addProperty("prompt", prompt)
             size?.let { addProperty("size", it) }
-            seconds?.let { addProperty("seconds", it.toIntOrNull() ?: it) }
+            seconds?.let { addProperty("seconds", it) }
         }
         val created = postJson(createUrl, apiKey, provider, sessionId, body.toString())
         val videoId = created.get("id")?.asString
-            ?: throw IOException("视频接口未返回任务 id：${created.take(300)}")
+            ?: throw IOException("视频接口未返回任务 id：${created.toString().take(300)}")
         FileLogger.i(TAG, "视频任务已创建 id=$videoId")
 
         val statusUrl = if (provider.useFullUrl) base else joinUrl(base, "v1/videos/$videoId")
@@ -222,12 +222,12 @@ class GenerateVideoTool @Inject constructor(
             })
             add("parameters", JsonObject().apply {
                 size?.let { addProperty("aspectRatio", it.replace('x', ':')) }
-                seconds?.let { addProperty("durationSeconds", it.toIntOrNull() ?: it) }
+                seconds?.let { addProperty("durationSeconds", it) }
             })
         }
         val started = postJson(startUrl, apiKey, provider, sessionId, body.toString())
         val operationName = started.get("name")?.asString
-            ?: throw IOException("Veo 未返回 operation name：${started.take(300)}")
+            ?: throw IOException("Veo 未返回 operation name：${started.toString().take(300)}")
 
         val pollUrl = joinUrl(base, "v1beta/$operationName")
         val deadline = System.currentTimeMillis() + POLL_TIMEOUT_MS
@@ -285,7 +285,6 @@ class GenerateVideoTool @Inject constructor(
                 val text = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}: ${text.take(500)}")
                 return JsonParser.parseString(text).asJsonObject
-            }
         }
     }
 
@@ -304,7 +303,6 @@ class GenerateVideoTool @Inject constructor(
                 val text = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}: ${text.take(500)}")
                 return JsonParser.parseString(text).asJsonObject
-            }
         }
     }
 
@@ -325,7 +323,6 @@ class GenerateVideoTool @Inject constructor(
                     throw IOException("下载视频失败 HTTP ${resp.code}: ${text.take(300)}")
                 }
                 return resp.body?.bytes() ?: ByteArray(0)
-            }
         }
     }
 
