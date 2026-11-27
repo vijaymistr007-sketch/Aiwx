@@ -826,6 +826,9 @@
     <string name="chat_status_searching_web">Searching the web</string>
     <string name="chat_status_browsing_web">Controlling browser</string>
     <string name="chat_status_asking_user">Asking user</string>
+    <string name="chat_mode_workspace">Workspace</string>
+    <string name="chat_mode_full">Full</string>
+    <string name="chat_mode_readonly">Read-only</string>
     <string name="chat_status_generating_video">Generating video…</string>
     <string name="chat_status_generating_image">Generating image</string>
     <string name="chat_status_updating_todo">Updating to-dos</string>

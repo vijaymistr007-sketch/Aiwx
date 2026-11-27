@@ -12,7 +12,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -149,6 +151,7 @@ private val INPUT_FIELD_MAX_HEIGHT = 140.dp
  */
 private val INPUT_FIELD_CONTENT_PADDING = 16.dp
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ChatInputBar(
     value: String,
@@ -576,27 +579,40 @@ internal fun ChatInputBar(
                             AgentMode.AUTO -> MaterialTheme.colorScheme.onError
                             AgentMode.BUILD -> MaterialTheme.semanticColors.onSuccess
                         }
+                        // 权限切换：工作区权限（BUILD，越界操作需确认）↔ 完全权限（AUTO，全部放行）。
+                        // 只读（PLAN）不在循环里，长按进入，避免误触把会话锁成只读。
+                        val modeLabel = when (currentMode) {
+                            AgentMode.PLAN -> stringResource(R.string.chat_mode_readonly)
+                            AgentMode.BUILD -> stringResource(R.string.chat_mode_workspace)
+                            AgentMode.AUTO -> stringResource(R.string.chat_mode_full)
+                        }
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = modeColor,
                             modifier = Modifier
-                                .clickable {
-                                    val nextMode = when (currentMode) {
-                                        AgentMode.BUILD -> AgentMode.PLAN
-                                        AgentMode.PLAN -> AgentMode.AUTO
-                                        AgentMode.AUTO -> AgentMode.BUILD
+                                .combinedClickable(
+                                    onClick = {
+                                        val nextMode = when (currentMode) {
+                                            AgentMode.BUILD -> AgentMode.AUTO
+                                            AgentMode.AUTO -> AgentMode.BUILD
+                                            AgentMode.PLAN -> AgentMode.BUILD
+                                        }
+                                        onToggleMode(nextMode)
+                                    },
+                                    onLongClick = {
+                                        onToggleMode(
+                                            if (currentMode == AgentMode.PLAN) AgentMode.BUILD else AgentMode.PLAN
+                                        )
                                     }
-                                    onToggleMode(nextMode)
-                                }
+                                )
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .width(46.dp)
-                                    .padding(vertical = 4.dp),
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = currentMode.name,
+                                    text = modeLabel,
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = modeTextColor
