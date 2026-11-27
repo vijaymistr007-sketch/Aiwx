@@ -41,6 +41,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      # gradle.properties 里为 ARM64 本地容器硬编码了 aapt2 路径，CI 是 x86_64，改用 Maven 版。
+      - name: Drop local aapt2 override
+        run: sed -i '/aapt2FromMavenOverride/d' gradle.properties
+
       - name: Build armsolo release APK
         run: ./gradlew :app:assembleArmsoloRelease -PtestBuild=false --no-daemon --console=plain
 
