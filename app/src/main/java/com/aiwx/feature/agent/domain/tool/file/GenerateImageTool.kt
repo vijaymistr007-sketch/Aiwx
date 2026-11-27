@@ -176,7 +176,7 @@ class GenerateImageTool @Inject constructor(
         var seq = 0
         var lastProviderId = ""
         var activeApiKey = ""
-        var deleteKeyAfterSwitch = false""
+        var deleteKeyAfterSwitch = false
         return@withContext try {
             val provider = resolveImageGenProvider()
             lastProviderId = provider.id
