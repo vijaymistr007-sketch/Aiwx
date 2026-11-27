@@ -1947,6 +1947,11 @@
     <string name="provider_multi_key_cooldown_desc">被切走的 Key 隔多久重新纳入候选</string>
     <string name="provider_multi_key_cooldown_value">%1$d 分钟</string>
     <string name="provider_multi_key_cooldown_off">不冷却</string>
+    <string name="provider_multi_key_delete_after_switch">用完即删</string>
+    <string name="provider_multi_key_delete_after_switch_desc">切到下一个 Key 后把上一个从列表里删掉，适合一次性额度 Key</string>
+    <string name="provider_multi_key_paste">从剪贴板批量导入</string>
+    <string name="provider_multi_key_paste_empty">剪贴板里没有可用的 Key</string>
+    <string name="provider_multi_key_paste_done">已导入 %1$d 个 Key</string>
     <string name="proxy_test_url_label">测试地址</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
     <string name="proxy_server">代理服务器</string>

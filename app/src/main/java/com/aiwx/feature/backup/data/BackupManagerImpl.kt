@@ -780,6 +780,7 @@ class BackupManagerImpl @Inject constructor(
         keyRotationStrategy = keyRotationStrategy,
         keyFailoverThreshold = keyFailoverThreshold,
         keyCooldownMinutes = keyCooldownMinutes,
+        deleteKeyAfterSwitch = deleteKeyAfterSwitch,
         scriptParams = KeystoreCipher.decryptString(scriptParams),
         keySwitchStatusCodes = keySwitchStatusCodes
     )
@@ -806,6 +807,7 @@ class BackupManagerImpl @Inject constructor(
         keyRotationStrategy = keyRotationStrategy ?: "SEQUENTIAL",
         keyFailoverThreshold = keyFailoverThreshold ?: 2,
         keyCooldownMinutes = keyCooldownMinutes ?: 5,
+        deleteKeyAfterSwitch = deleteKeyAfterSwitch ?: false,
         scriptParams = KeystoreCipher.encryptString(scriptParams ?: ""),
         keySwitchStatusCodes = keySwitchStatusCodes ?: ""
     )

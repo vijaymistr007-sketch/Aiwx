@@ -176,9 +176,11 @@ class GenerateImageTool @Inject constructor(
         var seq = 0
         var lastProviderId = ""
         var activeApiKey = ""
+        var deleteKeyAfterSwitch = false""
         return@withContext try {
             val provider = resolveImageGenProvider()
             lastProviderId = provider.id
+            deleteKeyAfterSwitch = provider.deleteKeyAfterSwitch
             activeApiKey = keyRotator.activeKey(provider, context.sessionId) ?: provider.firstUsableApiKey
             val model = provider.effectiveModel
             // Gemini 官方图像模型走 Interactions 协议（v1beta/interactions），OpenAI 的
@@ -232,7 +234,12 @@ class GenerateImageTool @Inject constructor(
         } catch (e: Exception) {
             val enriched = e.enrichWithHttpErrorBody()
             if (activeApiKey.isNotEmpty() && enriched.isKeySwitchFailure()) {
-                keyRotator.reportFailure(lastProviderId, context.sessionId, activeApiKey)
+                val switched = keyRotator.reportFailure(lastProviderId, context.sessionId, activeApiKey)
+                if (switched != null && deleteKeyAfterSwitch) {
+                    keyRotator.forgetKey(lastProviderId, activeApiKey)
+                    runCatching { aiProviderRepository.removeApiKey(lastProviderId, activeApiKey) }
+                        .onFailure { FileLogger.w(TAG, "用完即删：移除 Key 失败 provider=$lastProviderId", it) }
+                }
             }
             FileLogger.e(TAG, "generateImage 失败", enriched)
             AILogger.logError(context.sessionId, lastProviderId, enriched, seq)
@@ -388,7 +395,14 @@ class GenerateImageTool @Inject constructor(
             throw e
         } catch (e: Exception) {
             val enriched = e.enrichWithHttpErrorBody()
-            if (enriched.isKeySwitchFailure()) keyRotator.reportFailure(provider.id, sessionId, apiKey)
+            if (enriched.isKeySwitchFailure()) {
+                val switched = keyRotator.reportFailure(provider.id, sessionId, apiKey)
+                if (switched != null && provider.deleteKeyAfterSwitch) {
+                    keyRotator.forgetKey(provider.id, apiKey)
+                    runCatching { aiProviderRepository.removeApiKey(provider.id, apiKey) }
+                        .onFailure { FileLogger.w(TAG, "用完即删：移除 Key 失败 provider=${provider.id}", it) }
+                }
+            }
             FileLogger.e(TAG, "generateImage(Gemini) 失败", enriched)
             AILogger.logError(sessionId, provider.id, enriched, lastSeq)
             if (agentImages.isNotEmpty()) {
@@ -455,7 +469,14 @@ class GenerateImageTool @Inject constructor(
             throw e
         } catch (e: Exception) {
             val enriched = e.enrichWithHttpErrorBody()
-            if (enriched.isKeySwitchFailure()) keyRotator.reportFailure(provider.id, sessionId, apiKey)
+            if (enriched.isKeySwitchFailure()) {
+                val switched = keyRotator.reportFailure(provider.id, sessionId, apiKey)
+                if (switched != null && provider.deleteKeyAfterSwitch) {
+                    keyRotator.forgetKey(provider.id, apiKey)
+                    runCatching { aiProviderRepository.removeApiKey(provider.id, apiKey) }
+                        .onFailure { FileLogger.w(TAG, "用完即删：移除 Key 失败 provider=${provider.id}", it) }
+                }
+            }
             FileLogger.e(TAG, "generateImage(Gemini) 失败", enriched)
             AILogger.logError(sessionId, provider.id, enriched, lastSeq)
             if (agentImages.isNotEmpty()) {

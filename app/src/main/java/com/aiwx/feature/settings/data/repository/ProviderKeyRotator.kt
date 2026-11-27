@@ -127,6 +127,19 @@ class ProviderKeyRotator @Inject constructor() {
     }
 
     /**
+     * 用完即删：把已从配置里移除的 Key 的运行时残留（冷却、轮询权重、会话绑定）清掉。
+     * 候选列表本身以调用方传入的 config 为准，这里不改 setups，避免与最新配置打架。
+     */
+    fun forgetKey(providerId: String, key: String) {
+        synchronized(lock) {
+            cooldownUntil.remove(stateKey(providerId, key))
+            weightedState[providerId]?.remove(key)
+            if (lastSelected[providerId] == key) lastSelected.remove(providerId)
+            sessionKeys.entries.removeIf { it.value == key }
+        }
+    }
+
+    /**
      * 按策略挑一个可选 Key：排除 [exclude]（本次已试过）与处于冷却中的 Key，权重 ≤ 0 的也不参与；
      * 没有可选时返回 null。不做「全冷却就退回最早到期者再试一遍」的回退——那等于拿已知不可用的 Key 硬打。
      */

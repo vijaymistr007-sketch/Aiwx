@@ -15,6 +15,8 @@ data class AIProviderConfig(
     val keyFailoverThreshold: Int = 2,
     /** 被切走的 Key 冷却多少分钟后重新纳入候选；0 表示不冷却。 */
     val keyCooldownMinutes: Int = 5,
+    /** 用完即删：切到下一个 Key 后把上一个从列表里删掉，适合一次性额度 Key。 */
+    val deleteKeyAfterSwitch: Boolean = false,
     /** 命中即触发多 Key 自动切换的 HTTP 状态码；留空时回退 [DEFAULT_KEY_SWITCH_STATUS_CODES]。 */
     val keySwitchStatusCodes: List<Int> = emptyList(),
     val baseUrl: String,

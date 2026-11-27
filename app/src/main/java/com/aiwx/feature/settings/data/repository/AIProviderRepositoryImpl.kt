@@ -108,6 +108,15 @@ class AIProviderRepositoryImpl @Inject constructor(
         agentDatabase.withTransaction { aiProviderDao.setProvidersEnabled(ids, isEnabled) }
     }
 
+    override suspend fun removeApiKey(id: String, key: String): Unit = withContext(Dispatchers.IO) {
+        val entity = aiProviderDao.getProviderById(id) ?: return@withContext
+        val config = entity.toDomainModel()
+        val remaining = config.apiKeys.filterNot { it.value == key }
+        if (remaining.size == config.apiKeys.size) return@withContext
+        FileLogger.i(TAG, "用完即删：移除 provider=$id 的一个 Key，剩余 ${remaining.size} 个")
+        aiProviderDao.updateProvider(config.copy(apiKeys = remaining).toEntity())
+    }
+
     override suspend fun setSelectedModel(id: String, model: String) {
         FileLogger.i(TAG, "切换模型 provider=$id model=$model")
         aiProviderDao.setSelectedModel(id, model)
@@ -136,6 +145,7 @@ class AIProviderRepositoryImpl @Inject constructor(
                 .getOrDefault(KeyRotationStrategy.SEQUENTIAL),
             keyFailoverThreshold = keyFailoverThreshold,
             keyCooldownMinutes = keyCooldownMinutes,
+            deleteKeyAfterSwitch = deleteKeyAfterSwitch,
             keySwitchStatusCodes = keySwitchStatusCodes
                 .split(",").mapNotNull { it.trim().toIntOrNull() }.distinct(),
             baseUrl = baseUrl,
@@ -172,6 +182,7 @@ class AIProviderRepositoryImpl @Inject constructor(
             keyRotationStrategy = keyRotationStrategy.name,
             keyFailoverThreshold = keyFailoverThreshold,
             keyCooldownMinutes = keyCooldownMinutes,
+            deleteKeyAfterSwitch = deleteKeyAfterSwitch,
             keySwitchStatusCodes = keySwitchStatusCodes.joinToString(","),
             baseUrl = baseUrl,
             useFullUrl = useFullUrl,

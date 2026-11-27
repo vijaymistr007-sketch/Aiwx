@@ -306,6 +306,12 @@ class StatefulAgentWorkflow @Inject constructor(
                                 error
                             )
                         }
+                        if (config.deleteKeyAfterSwitch) {
+                            // 用完即删：先清运行时状态再落库，避免同一实例后续又选中已删的 Key。
+                            keyRotator.forgetKey(config.id, failedKey)
+                            runCatching { aiProviderRepository.removeApiKey(config.id, failedKey) }
+                                .onFailure { FileLogger.w(TAG, "用完即删：移除 Key 失败 provider=${config.id}", it) }
+                        }
                         KeySwitchOutcome(switched.newKey, switched.newIndex, switched.total)
                     }
                 }

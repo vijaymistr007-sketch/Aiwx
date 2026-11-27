@@ -64,6 +64,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
 import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.Surface
@@ -145,6 +147,7 @@ import compose.icons.feathericons.ArrowLeft
 import compose.icons.feathericons.Check
 import compose.icons.feathericons.CheckSquare
 import compose.icons.feathericons.ChevronDown
+import compose.icons.feathericons.Clipboard
 import compose.icons.feathericons.ChevronRight
 import compose.icons.feathericons.ChevronUp
 import android.widget.Toast
@@ -203,6 +206,7 @@ fun ProviderEditorScreen(
     val apiKeys = remember { mutableStateListOf<ProviderKey>().apply { addAll(initialProvider?.apiKeys ?: emptyList()) } }
     var keyRotationStrategy by remember { mutableStateOf(initialProvider?.keyRotationStrategy ?: KeyRotationStrategy.SEQUENTIAL) }
     var keyCooldownMinutes by remember { mutableIntStateOf(initialProvider?.keyCooldownMinutes ?: 5) }
+    var deleteKeyAfterSwitch by remember { mutableStateOf(initialProvider?.deleteKeyAfterSwitch ?: false) }
     var keySwitchStatusCodes by remember {
         mutableStateOf(initialProvider?.keySwitchStatusCodes?.joinToString(",") ?: "")
     }
@@ -313,6 +317,7 @@ fun ProviderEditorScreen(
         apiKeys = apiKeys.toList(),
         keyRotationStrategy = keyRotationStrategy,
         keyCooldownMinutes = keyCooldownMinutes,
+        deleteKeyAfterSwitch = deleteKeyAfterSwitch,
         keySwitchStatusCodes = keySwitchStatusCodes.split(",").mapNotNull { it.trim().toIntOrNull() },
         baseUrl = baseUrl.ifBlank { defaultProviderBaseUrl(type) },
         useFullUrl = useFullUrl,
@@ -1045,10 +1050,12 @@ fun ProviderEditorScreen(
             strategy = keyRotationStrategy,
             cooldownMinutes = keyCooldownMinutes,
             switchStatusCodes = keySwitchStatusCodes,
+            deleteKeyAfterSwitch = deleteKeyAfterSwitch,
             onBack = { showKeysPage = false },
             onSetStrategy = { keyRotationStrategy = it },
             onSetCooldownMinutes = { keyCooldownMinutes = it },
-            onSetSwitchStatusCodes = { keySwitchStatusCodes = it }
+            onSetSwitchStatusCodes = { keySwitchStatusCodes = it },
+            onSetDeleteKeyAfterSwitch = { deleteKeyAfterSwitch = it }
         )
     }
 
@@ -2140,11 +2147,14 @@ private fun ProviderKeysPage(
     strategy: KeyRotationStrategy,
     cooldownMinutes: Int,
     switchStatusCodes: String,
+    deleteKeyAfterSwitch: Boolean,
     onBack: () -> Unit,
     onSetStrategy: (KeyRotationStrategy) -> Unit,
     onSetCooldownMinutes: (Int) -> Unit,
-    onSetSwitchStatusCodes: (String) -> Unit
+    onSetSwitchStatusCodes: (String) -> Unit,
+    onSetDeleteKeyAfterSwitch: (Boolean) -> Unit
 ) {
+    val context = LocalContext.current
     // 行稳定 id：Key 值可被就地编辑，不能拿它当 LazyColumn 的 key，否则每敲一个字都换一次身份、输入框会失焦。
     val rowIds = remember { mutableStateListOf<Int>().apply { keys.indices.forEach { add(it) } } }
     var nextRowId by remember { mutableIntStateOf(keys.size) }
@@ -2157,6 +2167,36 @@ private fun ProviderKeysPage(
         rowIds.add(rowId)
         expandedIds = expandedIds + rowId
         nextRowId = rowId + 1
+    }
+
+    // 批量导入：剪贴板里常是一整列 Key（换行/逗号/空格/分号分隔），一次拆开追加并去重。
+    fun pasteKeys() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        val raw = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(context)?.toString()
+        if (raw.isNullOrBlank()) {
+            Toast.makeText(context, R.string.provider_multi_key_paste_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        // 去掉从表格/JSON 复制时带上的引号；含 | 的条目会破坏「值|权重」持久化格式，直接跳过。
+        val candidates = raw.split(Regex("[,\\s;，；、]+"))
+            .map { it.trim().trim('"', '\'', '`') }
+            .filter { it.isNotEmpty() && '|' !in it }
+        val existing = keys.mapTo(mutableSetOf()) { it.value }
+        var added = 0
+        for (candidate in candidates) {
+            if (!existing.add(candidate)) continue
+            keys.add(ProviderKey(candidate))
+            rowIds.add(nextRowId)
+            nextRowId += 1
+            added += 1
+        }
+        Toast.makeText(
+            context,
+            if (added == 0) context.getString(R.string.provider_multi_key_paste_empty)
+            else context.getString(R.string.provider_multi_key_paste_done, added),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     val lazyListState = rememberLazyListState()
@@ -2186,6 +2226,9 @@ private fun ProviderKeysPage(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { pasteKeys() }) {
+                        Icon(FeatherIcons.Clipboard, contentDescription = stringResource(R.string.provider_multi_key_paste))
+                    }
                     IconButton(onClick = { addKey() }) {
                         Icon(FeatherIcons.Plus, contentDescription = stringResource(R.string.provider_multi_key_add))
                     }
@@ -2275,6 +2318,13 @@ private fun ProviderKeysPage(
             item { SettingsGroupHeader(text = stringResource(R.string.provider_multi_key_strategy)) }
             item {
                 SettingsGroup {
+                    ProviderSwitchRow(
+                        title = stringResource(R.string.provider_multi_key_delete_after_switch),
+                        subtitle = stringResource(R.string.provider_multi_key_delete_after_switch_desc),
+                        checked = deleteKeyAfterSwitch,
+                        onCheckedChange = onSetDeleteKeyAfterSwitch
+                    )
+                    SettingsDivider()
                     KeyRotationStrategy.entries.forEachIndexed { index, item ->
                         if (index > 0) SettingsDivider()
                         SettingsRow(

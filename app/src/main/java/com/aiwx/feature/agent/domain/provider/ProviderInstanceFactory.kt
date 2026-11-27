@@ -1,5 +1,6 @@
 package com.aiwx.feature.agent.domain.provider
 
+import com.aiwx.core.util.FileLogger
 import com.aiwx.feature.agent.data.remote.anthropic.AnthropicApi
 import com.aiwx.feature.agent.data.remote.gemini.GeminiApi
 import com.aiwx.feature.agent.data.remote.openai.OpenAIApi
@@ -8,6 +9,7 @@ import com.aiwx.feature.settings.data.repository.GeneralSettingsRepository
 import com.aiwx.feature.settings.data.repository.ProviderKeyRotator
 import com.aiwx.feature.settings.domain.model.AIProviderConfig
 import com.aiwx.feature.settings.domain.model.ProviderType
+import com.aiwx.feature.settings.domain.repository.AIProviderRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -23,6 +25,7 @@ class ProviderInstanceFactory @Inject constructor(
     private val anthropicApi: AnthropicApi,
     private val geminiApi: GeminiApi,
     private val keyRotator: ProviderKeyRotator,
+    private val providerRepository: AIProviderRepository,
     private val modelMetadataService: ModelMetadataService,
     private val generalSettingsRepository: GeneralSettingsRepository
 ) {
@@ -55,6 +58,12 @@ class ProviderInstanceFactory @Inject constructor(
                                 error
                             )
                         }
+                        if (config.deleteKeyAfterSwitch) {
+                            // 用完即删：先清运行时状态再落库，避免同一实例后续又选中已删的 Key。
+                            keyRotator.forgetKey(config.id, failedKey)
+                            runCatching { providerRepository.removeApiKey(config.id, failedKey) }
+                                .onFailure { FileLogger.w(TAG, "用完即删：移除 Key 失败 provider=${config.id}", it) }
+                        }
                         KeySwitchOutcome(switched.newKey, switched.newIndex, switched.total)
                     }
                 }
@@ -79,5 +88,9 @@ class ProviderInstanceFactory @Inject constructor(
         provider.streamIdleTimeoutMs = generalSettingsRepository.streamIdleTimeoutMs()
         provider.maxNetworkRetries = generalSettingsRepository.maxNetworkRetries()
         return provider
+    }
+
+    private companion object {
+        const val TAG = "ProviderInstanceFactory"
     }
 }

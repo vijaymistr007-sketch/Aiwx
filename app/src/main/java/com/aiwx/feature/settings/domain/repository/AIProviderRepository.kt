@@ -12,6 +12,9 @@ interface AIProviderRepository {
     /** 批量删除（列表多选批量操作）。 */
     suspend fun deleteProviders(ids: Collection<String>)
 
+    /** 从多 Key 列表里移除一个 Key（用完即删）；Key 不存在时无操作。 */
+    suspend fun removeApiKey(id: String, key: String)
+
     suspend fun setSelectedModel(id: String, model: String)
     suspend fun updateModels(id: String, models: List<String>)
     suspend fun setProviderEnabled(id: String, isEnabled: Boolean)

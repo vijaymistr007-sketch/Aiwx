@@ -1918,6 +1918,11 @@
     <string name="provider_multi_key_cooldown_desc">How long a switched-away key stays out of the pool</string>
     <string name="provider_multi_key_cooldown_value">%1$d min</string>
     <string name="provider_multi_key_cooldown_off">None</string>
+    <string name="provider_multi_key_delete_after_switch">Delete After Switch</string>
+    <string name="provider_multi_key_delete_after_switch_desc">Remove the previous key from the list after switching; suited to one-off quota keys</string>
+    <string name="provider_multi_key_paste">Import from clipboard</string>
+    <string name="provider_multi_key_paste_empty">No usable key in the clipboard</string>
+    <string name="provider_multi_key_paste_done">Imported %1$d keys</string>
     <string name="proxy_test_url_label">Test URL</string>
     <string name="proxy_test_url_placeholder">https://www.google.com</string>
     <string name="proxy_server">Proxy server</string>
