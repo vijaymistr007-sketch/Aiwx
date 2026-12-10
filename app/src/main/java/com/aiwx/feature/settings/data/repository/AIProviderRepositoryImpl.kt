@@ -112,7 +112,15 @@ class AIProviderRepositoryImpl @Inject constructor(
         val entity = aiProviderDao.getProviderById(id) ?: return@withContext
         val config = entity.toDomainModel()
         val remaining = config.apiKeys.filterNot { it.value == key }
-        if (remaining.size == config.apiKeys.size) return@withContext
+        if (remaining.size == config.apiKeys.size) {
+            // 列表里没有这个 Key：可能是 multiKeyEnabled 关闭（effectiveApiKeys 走单 apiKey 分支）
+            // 或运行时 Key 与库里的值不一致。不记日志会让「用完即删」静默失效、无从排查。
+            FileLogger.w(
+                TAG,
+                "用完即删：未命中待移除的 Key provider=$id 列表=${config.apiKeys.size} multiKey=$multiKeyEnabled"
+            )
+            return@withContext
+        }
         FileLogger.i(TAG, "用完即删：移除 provider=$id 的一个 Key，剩余 ${remaining.size} 个")
         aiProviderDao.updateProvider(config.copy(apiKeys = remaining).toEntity())
     }
