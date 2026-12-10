@@ -117,7 +117,7 @@ class AIProviderRepositoryImpl @Inject constructor(
             // 或运行时 Key 与库里的值不一致。不记日志会让「用完即删」静默失效、无从排查。
             FileLogger.w(
                 TAG,
-                "用完即删：未命中待移除的 Key provider=$id 列表=${config.apiKeys.size} multiKey=$multiKeyEnabled"
+                "用完即删：未命中待移除的 Key provider=$id 列表=${config.apiKeys.size} multiKey=${config.multiKeyEnabled}"
             )
             return@withContext
         }
